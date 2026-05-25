@@ -1,0 +1,24 @@
+1. User registers on WhatsApp (Meta handles this, nothing to do with you)
+        ↓
+2. User sends a message
+        ↓
+3. Meta receives the message
+        ↓
+4. Meta calls your webhook.js (the postman — just delivers the message)
+        ↓
+5. webhook.js passes the message to bot.js
+        ↓
+6. bot.js loads the user's current state from db.js
+   "are we on awaiting_name? awaiting_email? etc."
+        ↓
+7. bot.js figures out what the message means + what to do next
+        ↓
+8. db.js saves the new state and user data  ← happens HERE
+        ↓
+9. whatsapp.js sends the reply back to the user
+        ↓
+10. User receives the reply on WhatsApp
+
+
+
+When a user sends a message on WhatsApp, Meta's servers receive that message and immediately deliver it to your server through webhook.js, which acts as the postman — it just receives the message and passes it straight to bot.js. Bot.js is the brain of the whole operation. It first talks to db.js to load the user's current state, for example finding out that we are on awaiting_email and that we already have the user's name saved. Using that state, bot.js figures out what the incoming message means and what the next step should be. Once it has made that decision, it tells db.js to save the new state and any new data the user just provided, like their email. Finally, bot.js tells whatsapp.js to send the reply back to the user, and whatsapp.js handles all the technical work of delivering that reply through Meta's API back to the user's WhatsApp. The whole cycle then repeats every single time the user sends a new message, with the database always remembering exactly where the conversation is so the bot never loses track even if the server restarts.

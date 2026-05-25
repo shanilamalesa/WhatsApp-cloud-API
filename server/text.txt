@@ -1,0 +1,74 @@
+  //implimating data base layer
+  ---> leads --> core table
+  
+  id TEXT PRIMARY KEY,
+    wa_phone TEXT NOT NULL UNIQUE,(unique --> prevent duplicates) 
+    name TEXT,
+    email TEXT,
+    inquiry_type TEXT,
+    status TEXT DEFAULT 'new',
+    notes TEXT,
+    assigned_to TEXT,
+    created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT DEFAULT (datetime('now'))
+  
+ 
+ Conversation table --> state machine layer
+ CREATE TABLE IF NOT EXISTS conversations (
+    id TEXT PRIMARY KEY,
+    lead_id TEXT NOT NULL,--> foreighn key to the table
+    state TEXT DEFAULT 'awaiting_name',
+    last_message_at TEXT DEFAULT (datetime('now')),----> the last message arrived
+    FOREIGN KEY (lead_id) REFERENCES leads(id)----> ensures lead id contreins  that ensure leade id ..
+  );
+
+
+-->messages --> event logs and Audits traits
+  CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,---> Id for the message
+    lead_id TEXT NOT NULL,---> id where message belong to
+    direction TEXT NOT NULL,--->
+    body TEXT,--> clean human readable messsage text for double display
+
+    raw_payload TEXT,--> payload coming from meta
+    (-->stores the original, unmodified data exactly as it was received  in this case, likely the raw JSON string from Meta's WhatsApp webhook.)
+
+    created_at TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY (lead_id) REFERENCES leads(id)---> foreign key 
+  );
+
+
+
+
+  Our stat
+   idle
+    |
+  awaiting time
+    |
+   awaiting email
+    |
+   awaiting inquiry
+    |
+  confirmation
+
+  The waiter analogy
+  db- pantry
+  api routes = waiter
+  list waiter - bring filterd menu of the leads
+  detail waiter - bring one lead's full story + chat history
+  udate waiter - modify a leads status without rewriting everything (PATCH/api/lead/:id)
+  stats waiter - bring summary cards for the dashboad header (GET/api/stats)
+
+
+
+findability--> search by name/phone + status filter
+context on the screen--> build a slide out panel not a new page
+one clicks status update--> direct buttons
+
+How does the dashboard know a new lead just came in?
+   By......
+1.Manual refresh.---> User clicks a "Refresh" button.
+2.Polling --->The React app calls GET /api/leads every 10 seconds in a useEffect
+3. WebSockets-->The server pushes updates the moment a lead is created.
+
+tailwind -->
